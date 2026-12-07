@@ -35,10 +35,11 @@
 // A picolibc guarda errno e o estado da libc em TLS, um bloco por tarefa.
 #define configUSE_PICOLIBC_TLS 1
 
-// Memória dinâmica: heap_4 sobre um vetor do próprio programa.
+// Memória dinâmica: heap_4 sobre um vetor do próprio programa. Na simulação, a zeragem do .bss custa
+// cerca de 8 ciclos por byte antes do main, então o heap fica pequeno.
 #define configSUPPORT_STATIC_ALLOCATION 0
 #define configSUPPORT_DYNAMIC_ALLOCATION 1
-#define configTOTAL_HEAP_SIZE ((size_t)(64 * 1024))
+#define configTOTAL_HEAP_SIZE ((size_t)(16 * 1024))
 
 // Temporizadores de software.
 #define configUSE_TIMERS 1

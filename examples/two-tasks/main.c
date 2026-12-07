@@ -47,7 +47,12 @@ void vApplicationStackOverflowHook(TaskHandle_t, char*) {
   }
 }
 
+// Rotina de entrada de exceções e interrupções do porte; o mtvec precisa apontar para ela antes do
+// escalonador, porque nem o crt0 nem o porte a instalam.
+extern void freertos_risc_v_trap_handler(void);
+
 int main(void) {
+  __asm__ volatile("csrw mtvec, %0" ::"r"(freertos_risc_v_trap_handler));
   xTaskCreate(task_body, "A", configMINIMAL_STACK_SIZE, (void*)&count_a, 1, nullptr);
   xTaskCreate(task_body, "B", configMINIMAL_STACK_SIZE, (void*)&count_b, 1, nullptr);
   TimerHandle_t timer = xTimerCreate("T", kTimerPeriod, pdTRUE, nullptr, timer_callback);
