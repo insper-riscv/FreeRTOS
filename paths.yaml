@@ -1,0 +1,14 @@
+# Configuração dos verificadores do repositório (riscv-tools check-guides).
+tree:
+  guides:
+    # Os diretórios de cabeçalhos que o clang-tidy precisa para resolver o FreeRTOS.h e o portmacro.h.
+    arguments:
+      clang-tidy:
+        - -Iport/rv32
+        - -Iextern/FreeRTOS-Kernel/include
+        - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V
+        - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions
+        - --target=riscv32-unknown-elf
+        - -march=rv32im_zicsr
+        - -mabi=ilp32
+        - -isystem/opt/riscv-foundation/riscv32-elf/riscv32-unknown-elf/include

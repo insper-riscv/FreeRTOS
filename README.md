@@ -2,18 +2,15 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-Porte do [FreeRTOS](https://www.freertos.org) para o SoC RISC-V de 32 bits da organização [insper-riscv](https://github.com/insper-riscv). O repositório reúne a configuração do porte, o script de ligação, um programa de teste com duas tarefas e a documentação, e usa o núcleo do FreeRTOS como dependência, sem copiá-lo. O alvo é um núcleo único RV32 sem a extensão A, em C, com o CLINT como temporizador e as interrupções de máquina do núcleo.
+Porte do [FreeRTOS](https://www.freertos.org) para o SoC RISC-V de 32 bits da organização [insper-riscv](https://github.com/insper-riscv). O repositório reúne a configuração do porte e um programa com duas tarefas e um temporizador de software, e usa o núcleo do FreeRTOS como dependência, sem copiá-lo. O alvo é um núcleo único RV32 sem a extensão A, em C, com o CLINT como temporizador e as interrupções de máquina do núcleo.
 
 ## 1. Estrutura
 
 | Caminho | Conteúdo |
 | :--- | :--- |
 | `extern/FreeRTOS-Kernel` | O núcleo oficial do FreeRTOS, como submódulo fixado por tag |
-| `port/rv32` | O cabeçalho do chip e o `FreeRTOSConfig.h` do porte RISC-V |
-| `linker` | O script de ligação, gerado pelo `riscv-tools` a partir do `platform.yaml` |
-| `examples/two-tasks` | O programa de teste com duas tarefas e um temporizador |
-| `tests` | Os testes de simulação |
-| `docs/pt-br` e `docs/en` | A documentação nos dois idiomas |
+| `port/rv32` | O `FreeRTOSConfig.h` do porte RISC-V |
+| `examples/two-tasks` | O programa com duas tarefas e um temporizador de software |
 
 ## 2. Licenças
 
@@ -32,7 +29,6 @@ git clone --recurse-submodules https://github.com/insper-riscv/FreeRTOS.git
 
 - [AUTHORS.md](AUTHORS.md): autores do repositório.
 - [CONTRIBUTING.md](CONTRIBUTING.md): regras de contribuição e verificação antes do Pull Request.
-- [docs/pt-br](docs/pt-br): documentação técnica.
 
 ---
 

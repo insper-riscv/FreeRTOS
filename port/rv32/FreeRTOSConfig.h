@@ -1,8 +1,10 @@
-// Configuração do FreeRTOS para o núcleo RV32 de um hart, sem a extensão A, na plataforma modular.
+// Configuração do FreeRTOS para o núcleo RV32 de um hart, sem a extensão A, na
+// plataforma modular.
 #ifndef FREERTOS_CONFIG_H_
 #define FREERTOS_CONFIG_H_
 
-// O mtime do CLINT conta um tick por ciclo do núcleo (10 MHz na simulação modular).
+// O mtime do CLINT conta um tick por ciclo do núcleo (10 MHz na simulação
+// modular).
 #define configCPU_CLOCK_HZ ((unsigned long)10000000)
 #define configTICK_RATE_HZ ((TickType_t)1000)
 
@@ -35,8 +37,9 @@
 // A picolibc guarda errno e o estado da libc em TLS, um bloco por tarefa.
 #define configUSE_PICOLIBC_TLS 1
 
-// Memória dinâmica: heap_4 sobre um vetor do próprio programa. Na simulação, a zeragem do .bss custa
-// cerca de 8 ciclos por byte antes do main, então o heap fica pequeno.
+// Memória dinâmica: heap_4 sobre um vetor do próprio programa. Na simulação, a
+// zeragem do .bss custa cerca de 8 ciclos por byte antes do main, então o heap
+// fica pequeno.
 #define configSUPPORT_STATIC_ALLOCATION 0
 #define configSUPPORT_DYNAMIC_ALLOCATION 1
 #define configTOTAL_HEAP_SIZE ((size_t)(16 * 1024))
@@ -48,10 +51,10 @@
 #define configTIMER_TASK_STACK_DEPTH configMINIMAL_STACK_SIZE
 
 #define configASSERT(x) \
-  if ((x) == 0) {       \
-    for (;;) {          \
-    }                   \
-  }
+    if ((x) == 0) {     \
+        for (;;) {      \
+        }               \
+    }
 
 #define INCLUDE_vTaskDelay 1
 #define INCLUDE_vTaskDelete 1
