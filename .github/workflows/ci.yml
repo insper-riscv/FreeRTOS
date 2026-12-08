@@ -1,0 +1,54 @@
+name: ci
+
+# One run per commit: a pull request (a new commit cancels the run of the previous one) or a push to
+# main. The job names (Language: Type) are fixed, because a ruleset of the organization can require them as checks.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  c-static-analysis:
+    name: "C: Lint"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # clang-format, clang-tidy, the RISC-V compiler, picolibc and riscv-tools of insper-riscv/Infra.
+    container:
+      image: ghcr.io/insper-riscv/ci-elf:latest
+
+    steps:
+      # The kernel is a submodule: its headers are needed by clang-tidy, its sources are not checked.
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: clang-format and clang-tidy of the guides of the organization
+        run: riscv-tools --root . check-guides --lang c-cpp
+
+  markdown:
+    name: "Markdown: Lint"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    container:
+      image: ghcr.io/insper-riscv/ci-elf:latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Markdown guide of the organization
+        run: riscv-tools --root . check-guides --lang markdown
