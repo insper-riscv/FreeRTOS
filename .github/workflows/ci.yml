@@ -1,7 +1,7 @@
 name: ci
 
 # One run per commit: a pull request (a new commit cancels the run of the previous one) or a push to
-# main. The jobs have fixed names, which a ruleset of the organization can require as checks.
+# main. The job names (Language: Type) are fixed, because a ruleset of the organization can require them as checks.
 on:
   pull_request:
   push:
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   c-static-analysis:
-    name: c-static-analysis
+    name: "C: Lint"
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     # clang-format, clang-tidy, the RISC-V compiler, picolibc and riscv-tools of insper-riscv/Infra.
@@ -36,7 +36,7 @@ jobs:
         run: riscv-tools --root . check-guides --lang c-cpp
 
   markdown:
-    name: markdown
+    name: "Markdown: Lint"
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     container:
