@@ -34,6 +34,7 @@ O núcleo do FreeRTOS é o submódulo `extern/FreeRTOS-Kernel`, fixado por tag e
 2. Commits assinados, e o último commit do Pull Request é o do GitHub App.
 3. Documentação em português e em inglês, com os pares `*.md` e `*.en.md` espelhados.
 4. Os arquivos em `.github/` só mudam pelo mantenedor.
+5. O CI roda os jobs `c-static-analysis` (clang-format e clang-tidy) e `markdown` (guia de Markdown da organização), e o Pull Request só entra com os dois aprovados.
 
 ---
 
