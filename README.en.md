@@ -2,7 +2,7 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-Port of [FreeRTOS](https://www.freertos.org) to the 32-bit RISC-V SoC of the [insper-riscv](https://github.com/insper-riscv) organization. The repository holds the port configuration and a program with two tasks and a software timer, and uses the FreeRTOS kernel as a dependency, without copying it. The target is a single RV32 core without the A extension, in C, with the CLINT as the timer and the machine interrupts of the core.
+Port of [FreeRTOS](https://www.freertos.org) to the 32-bit RISC-V SoC of the [insper-riscv](https://github.com/insper-riscv) organization. The repository holds the port configuration and a program with two tasks and a software timer, and uses the FreeRTOS kernel as a dependency, without copying it. The target is a single RV32 core without the A extension, with the CLINT as the timer and the machine interrupts of the core, and the code is written in C. The CLINT addresses and the 10 MHz clock of `FreeRTOSConfig.h` are those of the [`modular` simulation platform](https://github.com/insper-riscv/Insper-RISC-V/blob/main/src/simulation/modular/platform.yaml) of Insper-RISC-V.
 
 ## 1. Layout
 
