@@ -34,7 +34,8 @@ O núcleo do FreeRTOS é o submódulo `extern/FreeRTOS-Kernel`, fixado por tag e
 2. Commits assinados, e o último commit do Pull Request é o do GitHub App.
 3. Documentação em português e em inglês, com os pares `*.md` e `*.en.md` espelhados.
 4. Os arquivos em `.github/` só mudam pelo mantenedor.
-5. O CI roda os jobs `C: Lint` (clang-format e clang-tidy), `Markdown: Lint` (guia de Markdown da organização) e `Repository: Tree` (arquivos padrão e espelho entre `docs/pt-br` e `docs/en`), e o Pull Request só entra com os três aprovados.
+5. O CI roda os jobs `C: Lint` (clang-format e clang-tidy), `Markdown: Lint` (guia de Markdown da organização) e `Repository: Tree` (arquivos padrão e espelho entre `docs/pt-br` e `docs/en`).
+6. A `main` exige uma aprovação de quem não fez o último push, as conversas resolvidas e a mesclagem por merge commit.
 
 ---
 

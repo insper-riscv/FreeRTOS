@@ -34,7 +34,8 @@ The FreeRTOS kernel is the `extern/FreeRTOS-Kernel` submodule, pinned by stable 
 2. Signed commits, and the last commit of the Pull Request is the GitHub App's.
 3. Documentation in Portuguese and English, with the `*.md` and `*.en.md` pairs mirrored.
 4. Files under `.github/` change only through the maintainer.
-5. The CI runs the `C: Lint` (clang-format and clang-tidy), `Markdown: Lint` (the organization's Markdown guide) and `Repository: Tree` (standard files and the mirror between `docs/pt-br` and `docs/en`) jobs, and the Pull Request merges only with all three passing.
+5. The CI runs the `C: Lint` (clang-format and clang-tidy), `Markdown: Lint` (the organization's Markdown guide) and `Repository: Tree` (standard files and the mirror between `docs/pt-br` and `docs/en`) jobs.
+6. `main` requires one approval from someone other than the last pusher, resolved conversations and a merge commit.
 
 ---
 
