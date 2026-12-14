@@ -2,33 +2,66 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-Porte do [FreeRTOS](https://www.freertos.org) para o SoC RISC-V de 32 bits da organização [insper-riscv](https://github.com/insper-riscv). O repositório reúne a configuração do porte e um programa com duas tarefas e um temporizador de software, e usa o núcleo do FreeRTOS como dependência, sem copiá-lo. O alvo é um núcleo único RV32 sem a extensão A, com o CLINT como temporizador e as interrupções de máquina do núcleo, e o código é escrito em C. Os endereços do CLINT e o relógio de 10 MHz do `FreeRTOSConfig.h` são os da [plataforma de simulação `modular`](https://github.com/insper-riscv/Insper-RISC-V/blob/main/src/simulation/modular/platform.yaml) do Insper-RISC-V.
+Porte do [FreeRTOS](https://www.freertos.org) para o SoC RISC-V de 32 bits da organização [insper-riscv](https://github.com/insper-riscv).
 
-## 1. Estrutura
+## 1. O que há aqui
+
+**Código**
 
 | Caminho | Conteúdo |
 | :--- | :--- |
-| `extern/FreeRTOS-Kernel` | O núcleo oficial do FreeRTOS, como submódulo fixado por tag |
-| `port/rv32` | O `FreeRTOSConfig.h` do porte RISC-V |
-| `examples/two-tasks` | O programa com duas tarefas e um temporizador de software |
+| `port/rv32` | Configuração do porte, o `FreeRTOSConfig.h` |
+| `examples/two-tasks` | Programa de exemplo com duas tarefas e um temporizador de software |
 
-## 2. Licenças
+**Dependência**
+
+| Caminho | Conteúdo |
+| :--- | :--- |
+| `extern/FreeRTOS-Kernel` | Núcleo oficial do FreeRTOS, como submódulo, sem cópia nem edição |
+
+O alvo é um único hart RV32, sem a extensão A, com o temporizador do CLINT. O hart é a unidade do processador que executa instruções, e o CLINT é o bloco que conta o tempo e gera a interrupção periódica.
+
+## 2. Como usar e testar
+
+Obtenha o código com o submódulo.
+
+```bash
+git clone --recurse-submodules https://github.com/insper-riscv/FreeRTOS.git
+cd FreeRTOS
+```
+
+Abra a imagem com o compilador e os verificadores da organização.
+
+```bash
+docker run --rm -it -u "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/insper-riscv/ci-elf:latest bash
+```
+
+Dentro dela, confira o código C, os documentos e a árvore de arquivos.
+
+```bash
+riscv-tools --root . check-guides --lang c-cpp
+riscv-tools --root . check-guides --lang markdown
+riscv-tools --root . check-tree --kind tools
+```
+
+Para compilar o exemplo, siga a [compilação](docs/pt-br/build.md).
+
+## 3. Por onde começar
+
+| Quero | Leia |
+| :--- | :--- |
+| Entender a configuração do porte | [Porte para o RV32](docs/pt-br/port.md) |
+| Compilar o programa de exemplo | [Compilação](docs/pt-br/build.md) |
+| Ver todos os documentos | [Índice da documentação](docs/pt-br/README.md) |
+| Contribuir | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Saber quem fez | [AUTHORS.md](AUTHORS.md) |
+
+## 4. Licenças
 
 | Parte | Licença |
 | :--- | :--- |
 | Este repositório | [Apache License, Version 2.0](LICENSE) |
 | `extern/FreeRTOS-Kernel` | MIT, conforme o `LICENSE.md` do próprio submódulo |
-
-## 3. Obter o código
-
-```bash
-git clone --recurse-submodules https://github.com/insper-riscv/FreeRTOS.git
-```
-
-## 4. Documentação
-
-- [AUTHORS.md](AUTHORS.md): autores do repositório.
-- [CONTRIBUTING.md](CONTRIBUTING.md): regras de contribuição e verificação antes do Pull Request.
 
 ---
 
