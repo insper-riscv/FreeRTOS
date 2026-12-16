@@ -6,8 +6,8 @@
 
 | Documento | Assunto |
 | :--- | :--- |
-| [Porte para o RV32](port.md) | Alvo, valores do `FreeRTOSConfig.h` e programa de exemplo |
-| [Compilação](build.md) | Como compilar o exemplo dentro da imagem da organização |
+| [Porte para o RV32](port.md) | Alvo, valores do `FreeRTOSConfig.h` e programa de teste |
+| [Compilação](build.md) | Como compilar o programa de teste dentro da imagem da organização |
 
 ---
 

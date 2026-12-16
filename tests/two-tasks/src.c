@@ -1,3 +1,5 @@
+// RV32_EXT: M, Zicsr
+//
 // Duas tarefas e um temporizador de software no FreeRTOS. Cada tarefa conta
 // suas execuções e dorme um tick; o temporizador confere as contagens e encerra
 // o programa com sucesso.

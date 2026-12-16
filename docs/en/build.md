@@ -12,7 +12,7 @@ docker run --rm -it -u "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/insper-ris
 
 ## 2. Compile
 
-Inside the image, compile the example, the FreeRTOS kernel and the port.
+Inside the image, compile the test program, the FreeRTOS kernel and the port.
 
 ```bash
 K=extern/FreeRTOS-Kernel
@@ -21,7 +21,7 @@ mkdir -p build && cd build
 riscv32-unknown-elf-gcc -c --specs=picolibc.specs -march=rv32im_zicsr -mabi=ilp32 -std=gnu23 -O2 \
   -I../port/rv32 -I../$K/include -I../$P \
   -I../$P/chip_specific_extensions/RV32I_CLINT_no_extensions \
-  ../examples/two-tasks/main.c ../$K/tasks.c ../$K/queue.c ../$K/list.c ../$K/timers.c \
+  ../tests/two-tasks/src.c ../$K/tasks.c ../$K/queue.c ../$K/list.c ../$K/timers.c \
   ../$K/portable/MemMang/heap_4.c ../$P/port.c ../$P/portASM.S
 ```
 

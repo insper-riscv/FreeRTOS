@@ -35,9 +35,9 @@ Os valores ficam em `port/rv32/FreeRTOSConfig.h`.
 
 Na simulação, zerar as variáveis antes de `main` leva tempo proporcional ao tamanho delas, por isso o heap é pequeno.
 
-## 3. Programa de exemplo
+## 3. Programa de teste
 
-O programa em `examples/two-tasks` segue estes passos.
+O programa em `tests/two-tasks` segue estes passos.
 
 1. Grava em `mtvec`, o registrador do endereço de tratamento de interrupções, a rotina de tratamento do porte.
 2. Cria duas tarefas, que contam uma execução e dormem um tick.
