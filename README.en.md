@@ -11,7 +11,7 @@ Port of [FreeRTOS](https://www.freertos.org) to the 32-bit RISC-V SoC of the [in
 | Path | Content |
 | :--- | :--- |
 | `port/rv32` | Port configuration, the `FreeRTOSConfig.h` |
-| `examples/two-tasks` | Example program with two tasks and a software timer |
+| `tests/two-tasks` | Test program with two tasks and a software timer |
 
 **Dependency**
 
@@ -44,14 +44,14 @@ riscv-tools --root . check-guides --lang markdown
 riscv-tools --root . check-tree --kind tools
 ```
 
-To compile the example, follow the [build guide](docs/en/build.md).
+To compile the test program, follow the [build guide](docs/en/build.md). Its simulation on the processor runs in the suite of the [Tests](https://github.com/insper-riscv/Tests) repository.
 
 ## 3. Where to start
 
 | I want to | Read |
 | :--- | :--- |
 | Understand the port configuration | [RV32 port](docs/en/port.md) |
-| Compile the example program | [Build](docs/en/build.md) |
+| Compile the test program | [Build](docs/en/build.md) |
 | See every document | [Documentation index](docs/en/README.md) |
 | Contribute | [CONTRIBUTING.en.md](CONTRIBUTING.en.md) |
 | Know who made it | [AUTHORS.en.md](AUTHORS.en.md) |

@@ -35,9 +35,9 @@ The values are in `port/rv32/FreeRTOSConfig.h`.
 
 In simulation, zeroing the variables before `main` takes time proportional to their size, so the heap is small.
 
-## 3. Example program
+## 3. Test program
 
-The program in `examples/two-tasks` follows these steps.
+The program in `tests/two-tasks` follows these steps.
 
 1. Writes the trap handler of the port to `mtvec`, the register that holds the address of the trap handling.
 2. Creates two tasks, which count one run and sleep for one tick.

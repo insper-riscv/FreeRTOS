@@ -6,8 +6,8 @@
 
 | Document | Subject |
 | :--- | :--- |
-| [RV32 port](port.md) | Target, values of `FreeRTOSConfig.h` and example program |
-| [Build](build.md) | How to compile the example inside the image of the organization |
+| [RV32 port](port.md) | Target, values of `FreeRTOSConfig.h` and test program |
+| [Build](build.md) | How to compile the test program inside the image of the organization |
 
 ---
 
