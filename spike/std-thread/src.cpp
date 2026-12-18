@@ -56,14 +56,17 @@ void Run(void* /*parameter*/) {
 
 }  // namespace
 
+// NOLINTNEXTLINE(readability-identifier-naming): o nome é exigido pelo núcleo.
 extern "C" void vApplicationMallocFailedHook() { std::_Exit(4); }
 
+// NOLINTNEXTLINE(readability-identifier-naming): o nome é exigido pelo núcleo.
 extern "C" void vApplicationStackOverflowHook(TaskHandle_t /*task*/,
                                               char* name) {
     std::printf("stack overflow %s\n", name);
     std::_Exit(5);
 }
 
+// NOLINTNEXTLINE(readability-identifier-naming): o nome é exigido pelo núcleo.
 extern "C" void freertos_risc_v_trap_handler();
 
 int main() {

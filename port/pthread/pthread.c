@@ -10,12 +10,14 @@
 #include "task.h"
 
 // Pilha, em palavras, e prioridade de uma thread criada por pthread_create.
+// NOLINTBEGIN(readability-identifier-naming): nomes no padrão do FreeRTOS.
 #ifndef configPTHREAD_STACK_DEPTH
 #define configPTHREAD_STACK_DEPTH 2048
 #endif
 #ifndef configPTHREAD_PRIORITY
 #define configPTHREAD_PRIORITY 1
 #endif
+// NOLINTEND(readability-identifier-naming)
 
 // Chaves de dados por thread.
 static constexpr unsigned kKeyCount = 8;
