@@ -1,9 +1,13 @@
 // Implementação do pthread.h sobre o FreeRTOS. Cobre o que a libstdc++ usa em
 // std::thread, std::mutex, std::condition_variable, call_once, static local e
-// exceções. Não há rwlock, cancelamento nem espera com prazo.
+// exceções, com o relógio contado em ticks desde o início do escalonador. Não
+// há rwlock nem cancelamento. Uma tarefa criada com xTaskCreate não roda os
+// destrutores das chaves ao ser apagada.
 #include <errno.h>
 #include <pthread.h>
 #include <stdlib.h>
+#include <sys/time.h>
+#include <unistd.h>
 
 #include "FreeRTOS.h"
 #include "semphr.h"
@@ -28,6 +32,7 @@ struct PosixThread {
     void* argument;
     void* result;
     int detached;
+    int finished;
 };
 
 // Bloco da thread corrente; uma tarefa criada com xTaskCreate usa o próprio.
@@ -36,6 +41,54 @@ static __thread struct PosixThread native;
 static __thread void* values[kKeyCount];
 static void (*destructors[kKeyCount])(void*);
 static unsigned key_total;
+
+static constexpr long long kNanosPerSecond = 1'000'000'000;
+static constexpr long long kNanosPerTick = kNanosPerSecond / configTICK_RATE_HZ;
+
+// Tempo desde o início do escalonador, em nanossegundos.
+static long long Now(void) {
+    return (long long)xTaskGetTickCount() * kNanosPerTick;
+}
+
+static long long Nanos(const struct timespec* time) {
+    return ((long long)time->tv_sec * kNanosPerSecond) + time->tv_nsec;
+}
+
+// Ticks que faltam até o instante absoluto when, arredondados para cima.
+static TickType_t TicksUntil(const struct timespec* when) {
+    long long left = Nanos(when) - Now();
+    return left <= 0 ? 0
+                     : (TickType_t)((left + kNanosPerTick - 1) / kNanosPerTick);
+}
+
+int clock_gettime(clockid_t clock, struct timespec* time) {
+    (void)clock;
+    long long now = Now();
+    time->tv_sec = now / kNanosPerSecond;
+    time->tv_nsec = now % kNanosPerSecond;
+    return 0;
+}
+
+int gettimeofday(struct timeval* restrict time, void* restrict zone) {
+    (void)zone;
+    long long now = Now();
+    time->tv_sec = now / kNanosPerSecond;
+    time->tv_usec = (now % kNanosPerSecond) / 1000;
+    return 0;
+}
+
+int nanosleep(const struct timespec* duration, struct timespec* remaining) {
+    (void)remaining;
+    long long ticks = (Nanos(duration) + kNanosPerTick - 1) / kNanosPerTick;
+    vTaskDelay((TickType_t)ticks);
+    return 0;
+}
+
+int usleep(useconds_t micros) {
+    struct timespec duration = {.tv_sec = micros / 1'000'000,
+                                .tv_nsec = (long)(micros % 1'000'000) * 1000};
+    return nanosleep(&duration, nullptr);
+}
 
 pthread_t pthread_self(void) { return current != nullptr ? current : &native; }
 
@@ -55,6 +108,7 @@ void pthread_exit(void* result) {
         self->result = result;
         taskENTER_CRITICAL();
         int detached = self->detached;
+        self->finished = 1;
         taskEXIT_CRITICAL();
         if (detached) {
             vSemaphoreDelete(self->done);
@@ -83,6 +137,7 @@ int pthread_create(pthread_t* thread, const pthread_attr_t* attr,
     created->argument = argument;
     created->result = nullptr;
     created->detached = attr != nullptr && attr->detached;
+    created->finished = 0;
     *thread = created;
     if (created->done == nullptr ||
         xTaskCreate(Trampoline, "pthread", configPTHREAD_STACK_DEPTH, created,
@@ -105,8 +160,13 @@ int pthread_join(pthread_t thread, void** result) {
 
 int pthread_detach(pthread_t thread) {
     taskENTER_CRITICAL();
+    int finished = thread->finished;
     thread->detached = 1;
     taskEXIT_CRITICAL();
+    if (finished) {
+        // Já terminou: quem libera o bloco é este lado, depois do aviso dela.
+        return pthread_join(thread, nullptr);
+    }
     return 0;
 }
 
@@ -206,8 +266,7 @@ int pthread_mutex_trylock(pthread_mutex_t* mutex) { return Lock(mutex, 0); }
 
 int pthread_mutex_timedlock(pthread_mutex_t* mutex,
                             const struct timespec* when) {
-    (void)when;
-    return Lock(mutex, portMAX_DELAY);
+    return Lock(mutex, TicksUntil(when)) == 0 ? 0 : ETIMEDOUT;
 }
 
 int pthread_mutex_unlock(pthread_mutex_t* mutex) {
@@ -254,20 +313,31 @@ int pthread_cond_signal(pthread_cond_t* cond) {
     return pthread_cond_broadcast(cond);
 }
 
-// Espera por consulta a cada tick, o que basta para a prova.
-int pthread_cond_wait(pthread_cond_t* cond, pthread_mutex_t* mutex) {
+// Espera por consulta a cada tick até um aviso ou o instante when, que pode
+// ser nulo.
+static int Wait(pthread_cond_t* cond, pthread_mutex_t* mutex,
+                const struct timespec* when) {
     unsigned seen = cond->seq;
+    int status = 0;
     (void)pthread_mutex_unlock(mutex);
     while (cond->seq == seen) {
+        if (when != nullptr && TicksUntil(when) == 0) {
+            status = ETIMEDOUT;
+            break;
+        }
         vTaskDelay(1);
     }
-    return pthread_mutex_lock(mutex);
+    (void)pthread_mutex_lock(mutex);
+    return status;
+}
+
+int pthread_cond_wait(pthread_cond_t* cond, pthread_mutex_t* mutex) {
+    return Wait(cond, mutex, nullptr);
 }
 
 int pthread_cond_timedwait(pthread_cond_t* cond, pthread_mutex_t* mutex,
                            const struct timespec* when) {
-    (void)when;
-    return pthread_cond_wait(cond, mutex);
+    return Wait(cond, mutex, when);
 }
 
 int pthread_rwlock_rdlock(pthread_rwlock_t* lock) {
