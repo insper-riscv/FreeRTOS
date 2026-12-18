@@ -5,6 +5,7 @@ tree:
     arguments:
       clang-tidy:
         - -Iport/rv32
+        - -Iport/pthread/include
         - -Iextern/FreeRTOS-Kernel/include
         - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V
         - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions
