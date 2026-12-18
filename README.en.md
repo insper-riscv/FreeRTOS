@@ -11,6 +11,9 @@ Port of [FreeRTOS](https://www.freertos.org) to the 32-bit RISC-V SoC of the [in
 | Path | Content |
 | :--- | :--- |
 | `port/rv32` | Port configuration, the `FreeRTOSConfig.h` |
+| `port/libs` | Support of the picolibc and of `libstdc++` for several tasks |
+| `port/pthread` | `pthread` on top of FreeRTOS, for `libstdc++` with threads |
+| `spike` | Programs with several tasks on the Spike simulator |
 | `tests/two-tasks` | Test program with two tasks and a software timer |
 
 **Dependency**
@@ -52,6 +55,8 @@ To compile the test program, follow the [build guide](docs/en/build.md). Its sim
 | :--- | :--- |
 | Understand the port configuration | [RV32 port](docs/en/port.md) |
 | Compile the test program | [Build](docs/en/build.md) |
+| Use C++ with several tasks | [Several tasks and the libraries](docs/en/libs.md) |
+| Run on the simulator | [Programs on Spike](docs/en/spike.md) |
 | See every document | [Documentation index](docs/en/README.md) |
 | Contribute | [CONTRIBUTING.en.md](CONTRIBUTING.en.md) |
 | Know who made it | [AUTHORS.en.md](AUTHORS.en.md) |
