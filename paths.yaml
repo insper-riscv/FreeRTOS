@@ -24,4 +24,6 @@ tree:
         - --target=riscv32-unknown-elf
         - -march=rv32im_zicsr
         - -mabi=ilp32
-        - -isystem/opt/riscv-foundation/riscv32-elf/riscv32-unknown-elf/include
+        # O clang acha os cabeçalhos da libstdc++ e da picolibc pelo GCC instalado.
+        - --gcc-toolchain=/opt/riscv-foundation/riscv32-elf
+        - --sysroot=/opt/riscv-foundation/riscv32-elf/riscv32-unknown-elf
