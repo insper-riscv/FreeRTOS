@@ -32,7 +32,6 @@ Cada programa termina com código 0 quando passa.
 | `spike/libc-threads` | `errno` por tarefa e `malloc` ao mesmo tempo |
 | `spike/exceptions` | Exceções relançadas com preempção e variável `static` local |
 | `spike/shared-ptr` | Contagem de referências de um `shared_ptr` compartilhado |
-| `spike/std-thread` | `std::thread`, `std::mutex`, `std::condition_variable` e `std::call_once`, com `THREADS=posix` |
 
 ## 3. Ler uma falha
 

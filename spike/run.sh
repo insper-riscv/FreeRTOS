@@ -5,8 +5,7 @@
 #
 #   spike/run.sh <march> <mabi> [fonte...]
 #
-#   fonte   programas C ou C++ (padrão: tests/two-tasks e os de spike/, menos o std-thread,
-#           que pede THREADS=posix)
+#   fonte   programas C ou C++ (padrão: tests/two-tasks e os de spike/)
 #
 # Variáveis: LIBS_BUILD (padrão libs-build), LIBS_CACHE (pasta das bibliotecas
 # geradas, padrão build/libs), OUT (padrão build/<march>), EXTRA_CFLAGS,
