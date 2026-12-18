@@ -5,10 +5,25 @@ tree:
     arguments:
       clang-tidy:
         - -Iport/rv32
+        - -Iport/pthread/include
         - -Iextern/FreeRTOS-Kernel/include
         - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V
         - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions
+        - -DconfigUSE_RECURSIVE_MUTEXES=1
         - --target=riscv32-unknown-elf
         - -march=rv32im_zicsr
         - -mabi=ilp32
         - -isystem/opt/riscv-foundation/riscv32-elf/riscv32-unknown-elf/include
+      clang-tidy-cpp:
+        - -Iport/rv32
+        - -Iport/pthread/include
+        - -Iextern/FreeRTOS-Kernel/include
+        - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V
+        - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions
+        - -DconfigUSE_RECURSIVE_MUTEXES=1
+        - --target=riscv32-unknown-elf
+        - -march=rv32im_zicsr
+        - -mabi=ilp32
+        # O clang acha os cabeçalhos da libstdc++ e da picolibc pelo GCC instalado.
+        - --gcc-toolchain=/opt/riscv-foundation/riscv32-elf
+        - --sysroot=/opt/riscv-foundation/riscv32-elf/riscv32-unknown-elf
