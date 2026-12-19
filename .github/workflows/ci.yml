@@ -70,3 +70,48 @@ jobs:
 
       - name: Check the tree
         run: riscv-tools --root . check-tree --kind tools
+
+      - name: Old names (riscv-tools check-names)
+        run: riscv-tools --root . check-names
+
+  spike:
+    name: "C: Simulation (Spike)"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    container:
+      image: ghcr.io/insper-riscv/ci-elf:latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # pthread, threads.h, std::thread and Rust, without the A extension.
+      - name: Programs on Spike (C, Zilsd and Zclsd)
+        run: make -j"$(nproc)" test
+
+      - name: Programs on Spike (memory below 64 MiB)
+        run: make -j"$(nproc)" test LAYOUT=low
+
+      - name: Programs on Spike (rv32im, without C)
+        run: make -j"$(nproc)" test MARCH=rv32im_zicsr
+
+  rust-static-analysis:
+    name: "Rust: Lint"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: ghcr.io/insper-riscv/ci-elf:latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: rustfmt and clippy
+        run: |
+          RUSTUP_TOOLCHAIN="$(rustup default | cut -d' ' -f1)"
+          export RUSTUP_TOOLCHAIN
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings

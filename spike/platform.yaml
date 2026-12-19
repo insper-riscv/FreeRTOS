@@ -1,0 +1,24 @@
+# Plataforma mínima com que o riscv-tools gera as chamadas __atomic_* dos
+# programas do Spike. O mapa de memória deles fica no Makefile: o do Spike não
+# cabe nas regras de um SoC, que começa no endereço 0.
+platform: spike
+core:
+  xlen: 32
+  base: I
+  extensions: [M, Zicsr]
+memory:
+  boot: {base: 0x00000000, size: 4K}
+  instructions:
+    - {type: onchip, base: 0x00001000, size: 1M-4K, on_bus: false}
+  data:
+    - {type: onchip, base: 0x00100000, size: 1M, on_bus: false}
+reserved:
+  stdout:   {base: 0x001FFBE0, size: 1K+8}
+  tohost:   {base: 0x001FFFE8, size: 8}
+  fromhost: {base: 0x001FFFF0, size: 8}
+boot: {entry: 0x00001000, wait_restart: 0x0100}
+generate:
+  freertos:
+    atomics: build/generated/freertos_atomics.c
+    instr: INSTR
+    data: DATA

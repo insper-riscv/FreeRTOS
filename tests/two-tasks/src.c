@@ -38,8 +38,6 @@ static void TimerCallback(TimerHandle_t) {
 
 // Gancho exigido pelo núcleo, chamado quando o heap acaba; trava para a
 // simulação estourar o limite de tempo.
-// NOLINTNEXTLINE(readability-identifier-naming): o nome é exigido pelo núcleo
-// do FreeRTOS.
 void vApplicationMallocFailedHook(void) {
     portDISABLE_INTERRUPTS();
     for (;;) {
@@ -47,18 +45,14 @@ void vApplicationMallocFailedHook(void) {
 }
 
 // Gancho exigido pelo núcleo, chamado no estouro de pilha de uma tarefa.
-// NOLINTNEXTLINE(readability-identifier-naming): o nome é exigido pelo núcleo
-// do FreeRTOS.
 void vApplicationStackOverflowHook(TaskHandle_t, char*) {
     portDISABLE_INTERRUPTS();
     for (;;) {
     }
 }
 
-// Rotina do porte (nome exigido por ele) que recebe exceções e interrupções; o
-// mtvec precisa apontar para ela antes do escalonador, porque nem o crt0 nem o
-// porte a instalam. NOLINTNEXTLINE(readability-identifier-naming)
-extern void freertos_risc_v_trap_handler(void);
+// O mtvec precisa apontar para a rotina do porte antes do escalonador, porque
+// nem o crt0 nem o porte a instalam.
 
 int main(void) {
     __asm__ volatile("csrw mtvec, %0" ::"r"(freertos_risc_v_trap_handler));

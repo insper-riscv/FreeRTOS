@@ -1,0 +1,17 @@
+[package]
+name = "rust-threads"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+test = false
+bench = false
+doctest = false
+
+[dependencies]
+freertos-threads = { path = "../../rust/freertos-threads" }
+

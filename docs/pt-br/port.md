@@ -4,7 +4,7 @@
 
 ## 1. Alvo
 
-O porte usa o porte RISC-V para GCC que vem no núcleo do FreeRTOS, e o código deste repositório é escrito em C.
+O porte usa o porte RISC-V para GCC que vem no núcleo do FreeRTOS, e o porte é escrito em C.
 
 | Item | Valor |
 | :--- | :--- |
@@ -13,7 +13,7 @@ O porte usa o porte RISC-V para GCC que vem no núcleo do FreeRTOS, e o código 
 | Temporizador | CLINT, o bloco que conta o tempo e gera a interrupção periódica |
 | Interrupções | Interrupções de máquina do processador |
 
-Os endereços do CLINT e o relógio de 10 MHz são os da [plataforma de simulação `modular`](https://github.com/insper-riscv/Insper-RISC-V/blob/main/src/simulation/modular/platform.yaml) do Insper-RISC-V.
+O relógio de 10 MHz é o da [plataforma de simulação `modular`](https://github.com/insper-riscv/Insper-RISC-V/blob/main/src/simulation/modular/platform.yaml) do Insper-RISC-V. A base do CLINT vem do `RV32_CLINT_BASE` do `rv32_platform.h`, que o `riscv-tools` gera do `platform.yaml`, e assim acompanha a largura do endereço da plataforma. Sem esse cabeçalho, vale a base da plataforma `modular`, `0xE0000000`. O `-DconfigPLATFORM_CLINT_BASE` troca as duas.
 
 ## 2. Configuração
 
@@ -23,8 +23,8 @@ Os valores ficam em `port/rv32/FreeRTOSConfig.h`.
 | :--- | :--- |
 | Relógio do processador | 10 MHz |
 | Frequência do tick, a interrupção periódica do escalonador | 1000 Hz |
-| Endereço de `mtime`, o contador do CLINT | `0xE000BFF8` |
-| Endereço de `mtimecmp`, o valor que dispara a interrupção | `0xE0004000` |
+| Endereço de `mtime`, o contador do CLINT | Base do CLINT mais `0xBFF8` |
+| Endereço de `mtimecmp`, o valor que dispara a interrupção | Base do CLINT mais `0x4000` |
 | Escalonamento | Preemptivo, com divisão de tempo |
 | Níveis de prioridade | 5 |
 | Pilha mínima de uma tarefa | 256 palavras |

@@ -4,11 +4,26 @@ tree:
     # Os diretórios de cabeçalhos que o clang-tidy precisa para resolver o FreeRTOS.h e o portmacro.h.
     arguments:
       clang-tidy:
-        - -Iport/rv32
-        - -Iextern/FreeRTOS-Kernel/include
-        - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V
-        - -Iextern/FreeRTOS-Kernel/portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions
+        - -isystemport/rv32
+        - -isystemport/pthread/include
+        - -isystemextern/FreeRTOS-Kernel/include
+        - -isystemextern/FreeRTOS-Kernel/portable/GCC/RISC-V
+        - -isystemextern/FreeRTOS-Kernel/portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions
+        - -DconfigUSE_RECURSIVE_MUTEXES=1
         - --target=riscv32-unknown-elf
         - -march=rv32im_zicsr
         - -mabi=ilp32
         - -isystem/opt/riscv-foundation/riscv32-elf/riscv32-unknown-elf/include
+      clang-tidy-cpp:
+        - -isystemport/rv32
+        - -isystemport/pthread/include
+        - -isystemextern/FreeRTOS-Kernel/include
+        - -isystemextern/FreeRTOS-Kernel/portable/GCC/RISC-V
+        - -isystemextern/FreeRTOS-Kernel/portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions
+        - -DconfigUSE_RECURSIVE_MUTEXES=1
+        - --target=riscv32-unknown-elf
+        - -march=rv32im_zicsr
+        - -mabi=ilp32
+        # O clang acha os cabeçalhos da libstdc++ e da picolibc pelo GCC instalado.
+        - --gcc-toolchain=/opt/riscv-foundation/riscv32-elf
+        - --sysroot=/opt/riscv-foundation/riscv32-elf/riscv32-unknown-elf

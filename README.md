@@ -11,6 +11,10 @@ Porte do [FreeRTOS](https://www.freertos.org) para o SoC RISC-V de 32 bits da or
 | Caminho | Conteúdo |
 | :--- | :--- |
 | `port/rv32` | Configuração do porte, o `FreeRTOSConfig.h` |
+| `port/libs` | Apoio da picolibc e da `libstdc++` a várias tarefas |
+| `port/pthread` | `pthread` e `<threads.h>` sobre o FreeRTOS |
+| `rust/freertos-threads` | Threads, travas e variáveis de condição para Rust `no_std` |
+| `spike` | Programas de várias threads no simulador Spike |
 | `tests/two-tasks` | Programa de teste com duas tarefas e um temporizador de software |
 
 **Dependência**
@@ -44,7 +48,7 @@ riscv-tools --root . check-guides --lang markdown
 riscv-tools --root . check-tree --kind tools
 ```
 
-Para compilar o programa de teste, siga a [compilação](docs/pt-br/build.md). A simulação dele no processador roda na suíte do repositório [Tests](https://github.com/insper-riscv/Tests).
+Para rodar os programas no Spike, use `make -j8 test`. Para compilar o programa de teste à mão, siga a [compilação](docs/pt-br/build.md). A simulação dele no processador roda na suíte do repositório [Tests](https://github.com/insper-riscv/Tests).
 
 ## 3. Por onde começar
 
@@ -52,6 +56,8 @@ Para compilar o programa de teste, siga a [compilação](docs/pt-br/build.md). A
 | :--- | :--- |
 | Entender a configuração do porte | [Porte para o RV32](docs/pt-br/port.md) |
 | Compilar o programa de teste | [Compilação](docs/pt-br/build.md) |
+| Usar threads em C, C++ ou Rust | [Threads](docs/pt-br/threads.md) |
+| Rodar no simulador | [Programas no Spike](docs/pt-br/spike.md) |
 | Ver todos os documentos | [Índice da documentação](docs/pt-br/README.md) |
 | Contribuir | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Saber quem fez | [AUTHORS.md](AUTHORS.md) |

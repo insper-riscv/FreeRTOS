@@ -1,0 +1,3 @@
+# Os crates são no_std, para o RV32.
+[build]
+target = "riscv32i-unknown-none-elf"
