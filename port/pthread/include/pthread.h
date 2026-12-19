@@ -1,6 +1,6 @@
-// pthread mínimo sobre o FreeRTOS: só o que o gthr-posix.h do GCC declara, para
-// a libstdc++ construída com o modelo de threads posix. Os tipos da picolibc
-// são substituídos pelos nomes daqui.
+// pthread sobre o FreeRTOS, para um hart sem a extensão A: o que um programa
+// em C e a libstdc++ de threads posix usam. Os tipos da picolibc são
+// substituídos pelos nomes daqui.
 #ifndef PTHREAD_H_
 #define PTHREAD_H_
 
@@ -12,52 +12,59 @@
 extern "C" {
 #endif
 
-// NOLINTBEGIN(readability-identifier-naming): nomes do POSIX.
-
-typedef struct PosixThread* rtos_pthread_t;
+typedef struct PosixThread* RtosPthread;
 
 // Trava criada no primeiro uso; kind é PTHREAD_MUTEX_NORMAL ou _RECURSIVE.
 typedef struct {
     void* handle;
     int kind;
-} rtos_pthread_mutex_t;
+} RtosPthreadMutex;
 
-// Variável de condição: seq muda a cada aviso, e quem espera vê a mudança.
+// Variável de condição: a fila de quem espera, na ordem de chegada.
 typedef struct {
-    volatile unsigned seq;
-} rtos_pthread_cond_t;
+    struct PosixWaiter* head;
+} RtosPthreadCond;
 
 typedef struct {
     int kind;
-} rtos_pthread_mutexattr_t;
+} RtosPthreadMutexattr;
 
 typedef struct {
     int detached;
-} rtos_pthread_attr_t;
+} RtosPthreadAttr;
 
+// Trava de leitura e escrita: readers é o número de leitores, ou -1 com um
+// escritor.
 typedef struct {
-    int unused;
-} rtos_pthread_rwlock_t;
+    RtosPthreadMutex lock;
+    RtosPthreadCond changed;
+    int readers;
+} RtosPthreadRwlock;
 
-typedef volatile int rtos_pthread_once_t;
-typedef unsigned rtos_pthread_key_t;
+typedef volatile int RtosPthreadOnce;
+typedef unsigned RtosPthreadKey;
 
-#define pthread_t rtos_pthread_t
-#define pthread_mutex_t rtos_pthread_mutex_t
-#define pthread_cond_t rtos_pthread_cond_t
-#define pthread_mutexattr_t rtos_pthread_mutexattr_t
-#define pthread_attr_t rtos_pthread_attr_t
-#define pthread_rwlock_t rtos_pthread_rwlock_t
-#define pthread_once_t rtos_pthread_once_t
-#define pthread_key_t rtos_pthread_key_t
+#define pthread_t RtosPthread
+#define pthread_mutex_t RtosPthreadMutex
+#define pthread_cond_t RtosPthreadCond
+#define pthread_mutexattr_t RtosPthreadMutexattr
+#define pthread_attr_t RtosPthreadAttr
+#define pthread_rwlock_t RtosPthreadRwlock
+#define pthread_once_t RtosPthreadOnce
+#define pthread_key_t RtosPthreadKey
 
 #define PTHREAD_MUTEX_NORMAL 0
 #define PTHREAD_MUTEX_RECURSIVE 1
 #define PTHREAD_MUTEX_INITIALIZER {0, PTHREAD_MUTEX_NORMAL}
 #define PTHREAD_RECURSIVE_MUTEX_INITIALIZER {0, PTHREAD_MUTEX_RECURSIVE}
 #define PTHREAD_COND_INITIALIZER {0}
+#define PTHREAD_RWLOCK_INITIALIZER \
+    {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, 0}
 #define PTHREAD_ONCE_INIT 0
+#define PTHREAD_CREATE_JOINABLE 0
 #define PTHREAD_CREATE_DETACHED 1
+#define PTHREAD_DESTRUCTOR_ITERATIONS 4
+#define PTHREAD_KEYS_MAX 16
 
 // O gthr-posix.h chama sched_yield, que o sched.h da picolibc não declara.
 int sched_yield(void);
@@ -67,7 +74,7 @@ int pthread_create(pthread_t* thread, const pthread_attr_t* attr,
 int pthread_join(pthread_t thread, void** result);
 int pthread_detach(pthread_t thread);
 int pthread_cancel(pthread_t thread);
-void pthread_exit(void* result) __attribute__((noreturn));
+[[noreturn]] void pthread_exit(void* result);
 pthread_t pthread_self(void);
 int pthread_equal(pthread_t a, pthread_t b);
 
@@ -98,6 +105,8 @@ int pthread_cond_wait(pthread_cond_t* cond, pthread_mutex_t* mutex);
 int pthread_cond_timedwait(pthread_cond_t* cond, pthread_mutex_t* mutex,
                            const struct timespec* when);
 
+int pthread_rwlock_init(pthread_rwlock_t* lock, const void* attr);
+int pthread_rwlock_destroy(pthread_rwlock_t* lock);
 int pthread_rwlock_rdlock(pthread_rwlock_t* lock);
 int pthread_rwlock_tryrdlock(pthread_rwlock_t* lock);
 int pthread_rwlock_wrlock(pthread_rwlock_t* lock);
@@ -109,8 +118,6 @@ int pthread_key_create(pthread_key_t* key, void (*destructor)(void*));
 int pthread_key_delete(pthread_key_t key);
 void* pthread_getspecific(pthread_key_t key);
 int pthread_setspecific(pthread_key_t key, const void* value);
-
-// NOLINTEND(readability-identifier-naming)
 
 #ifdef __cplusplus
 }

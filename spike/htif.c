@@ -7,11 +7,13 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+#include "FreeRTOS.h"
+#include "task.h"
+
 // Caixas de mensagem do HTIF, que o Spike acha pelo nome.
-// NOLINTBEGIN(readability-identifier-naming)
+
 alignas(8) volatile uint32_t tohost[2];
 alignas(8) volatile uint32_t fromhost[2];
-// NOLINTEND(readability-identifier-naming)
 
 // Número da chamada write no HTIF.
 static constexpr uint64_t kSysWrite = 64;
@@ -40,9 +42,7 @@ static int PutChar(char c, FILE* file) {
 
 static FILE console =
     FDEV_SETUP_STREAM(PutChar, nullptr, nullptr, _FDEV_SETUP_WRITE);
-// NOLINTNEXTLINE(readability-identifier-naming): nome da biblioteca C.
 FILE* const stdout = &console;
-// NOLINTNEXTLINE(readability-identifier-naming): nome da biblioteca C.
 FILE* const stderr = &console;
 
 // Encerra a simulação com o código de saída.
@@ -79,7 +79,6 @@ ssize_t read(int file, void* buffer, size_t length) {
 // Rotina do porte para exceções do processador (instrução ilegal, acesso
 // inválido): mostra a causa, o endereço da instrução e o valor do erro. O
 // endereço é lido no fonte com addr2line ou no GDB.
-// NOLINTNEXTLINE(readability-identifier-naming): o nome é exigido pelo porte.
 void freertos_risc_v_application_exception_handler(uintptr_t mcause) {
     uintptr_t mepc;
     uintptr_t mtval;
@@ -88,4 +87,17 @@ void freertos_risc_v_application_exception_handler(uintptr_t mcause) {
     printf("EXCEPTION mcause=%lx mepc=%lx mtval=%lx\n", (unsigned long)mcause,
            (unsigned long)mepc, (unsigned long)mtval);
     _exit(3);
+}
+
+// Ganchos do núcleo para os programas que não trazem os próprios.
+[[gnu::weak]] void vApplicationMallocFailedHook(void) {
+    printf("malloc failed\n");
+    _exit(4);
+}
+
+[[gnu::weak]] void vApplicationStackOverflowHook(TaskHandle_t task,
+                                                 char* name) {
+    (void)task;
+    printf("stack overflow %s\n", name);
+    _exit(5);
 }

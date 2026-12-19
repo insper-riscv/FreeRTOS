@@ -10,12 +10,26 @@
 #endif
 #define configTICK_RATE_HZ ((TickType_t)1000)
 
-// Endereços do CLINT no leiaute da SiFive, conforme o platform.yaml.
+// Endereços do CLINT, no leiaute da SiFive. A base vem do rv32_platform.h que
+// o riscv-tools gera do platform.yaml, quando a compilação o enxerga, e assim
+// acompanha a largura do endereço da plataforma (ADDR_BITS). Sem ele, vale a
+// base da plataforma de simulação modular.
+#if __has_include(<rv32_platform.h>)
+#include <rv32_platform.h>
+#endif
+// Macro porque o #ifdef acima e o porte em assembly leem o valor.
+#ifndef configPLATFORM_CLINT_BASE
+#ifdef RV32_CLINT_BASE
+#define configPLATFORM_CLINT_BASE RV32_CLINT_BASE
+#else
+#define configPLATFORM_CLINT_BASE 0xE0000000UL
+#endif
+#endif
 #ifndef configMTIME_BASE_ADDRESS
-#define configMTIME_BASE_ADDRESS (0xE000BFF8UL)
+#define configMTIME_BASE_ADDRESS (configPLATFORM_CLINT_BASE + 0xBFF8UL)
 #endif
 #ifndef configMTIMECMP_BASE_ADDRESS
-#define configMTIMECMP_BASE_ADDRESS (0xE0004000UL)
+#define configMTIMECMP_BASE_ADDRESS (configPLATFORM_CLINT_BASE + 0x4000UL)
 #endif
 
 // Pilha das interrupções, em palavras, alocada pelo porte.
@@ -73,5 +87,31 @@
 #define INCLUDE_vTaskSuspend 1
 #define INCLUDE_xTaskGetSchedulerState 1
 #define INCLUDE_xTimerPendFunctionCall 1
+
+// Nomes que o porte RISC-V do FreeRTOS e o ligador exigem. Ficam aqui porque
+// este cabeçalho é visto por todo programa, e o clang-tidy o trata como de
+// sistema, sem cobrar deles a convenção de nomes do guia.
+#ifndef __ASSEMBLER__
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Rotina do porte que trata exceções e interrupções; o main grava o endereço
+// dela no mtvec antes de iniciar o escalonador.
+void freertos_risc_v_trap_handler(void);
+
+// Rotina do programa para as exceções do processador.
+void freertos_risc_v_application_exception_handler(uintptr_t mcause);
+
+// O main do programa e o que o substitui com -Wl,--wrap=main.
+int __real_main(void);
+int __wrap_main(void);
+
+#ifdef __cplusplus
+}
+#endif
+#endif
 
 #endif  // FREERTOS_CONFIG_H_

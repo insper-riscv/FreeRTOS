@@ -60,20 +60,6 @@ static void Check(void* parameter) {
     _Exit((errno_errors + heap_errors) == 0 ? 0 : 1);
 }
 
-// Ganchos exigidos pelo núcleo.
-// NOLINTNEXTLINE(readability-identifier-naming)
-void vApplicationMallocFailedHook(void) { _Exit(4); }
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-void vApplicationStackOverflowHook(TaskHandle_t task, char* name) {
-    (void)task;
-    printf("stack overflow %s\n", name);
-    _Exit(5);
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-extern void freertos_risc_v_trap_handler(void);
-
 int main(void) {
     __asm__ volatile("csrw mtvec, %0" ::"r"(freertos_risc_v_trap_handler));
     for (uintptr_t id = 1; id <= kTasks; id++) {
