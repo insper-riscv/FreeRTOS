@@ -13,7 +13,7 @@ O porte usa o porte RISC-V para GCC que vem no núcleo do FreeRTOS, e o porte é
 | Temporizador | CLINT, o bloco que conta o tempo e gera a interrupção periódica |
 | Interrupções | Interrupções de máquina do processador |
 
-O relógio de 10 MHz é o da [plataforma de simulação `modular`](https://github.com/insper-riscv/Insper-RISC-V/blob/main/src/simulation/modular/platform.yaml) do Insper-RISC-V. A base do CLINT vem do `RV32_CLINT_BASE` do `rv32_platform.h`, que o `riscv-tools` gera do `platform.yaml`, e assim acompanha a largura do endereço da plataforma. Sem esse cabeçalho, vale a base da plataforma `modular`, `0xE0000000`. O `-DconfigPLATFORM_CLINT_BASE` troca as duas.
+O relógio de 10 MHz é o da [plataforma de simulação `modular`](https://github.com/insper-riscv/Platform/blob/main/src/test/modular/platform.yaml) do repositório Platform. A base do CLINT vem do `RV32_CLINT_BASE` do `rv32_platform.h`, que o `riscv-tools` gera do `platform.yaml`, e assim acompanha a largura do endereço da plataforma. Sem esse cabeçalho, vale a base da plataforma `modular`, `0xE0000000`. O `-DconfigPLATFORM_CLINT_BASE` troca as duas.
 
 ## 2. Configuração
 

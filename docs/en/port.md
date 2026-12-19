@@ -13,7 +13,7 @@ The port uses the RISC-V port for GCC that comes with the FreeRTOS kernel, and t
 | Timer | CLINT, the block that counts time and raises the periodic interrupt |
 | Interrupts | Machine interrupts of the processor |
 
-The 10 MHz clock is that of the [`modular` simulation platform](https://github.com/insper-riscv/Insper-RISC-V/blob/main/src/simulation/modular/platform.yaml) of Insper-RISC-V. The base of the CLINT comes from `RV32_CLINT_BASE` of `rv32_platform.h`, which `riscv-tools` generates from `platform.yaml`, and so follows the address width of the platform. Without that header, the base of the `modular` platform applies, `0xE0000000`. `-DconfigPLATFORM_CLINT_BASE` replaces both.
+The 10 MHz clock is that of the [`modular` simulation platform](https://github.com/insper-riscv/Platform/blob/main/src/test/modular/platform.yaml) of the Platform repository. The base of the CLINT comes from `RV32_CLINT_BASE` of `rv32_platform.h`, which `riscv-tools` generates from `platform.yaml`, and so follows the address width of the platform. Without that header, the base of the `modular` platform applies, `0xE0000000`. `-DconfigPLATFORM_CLINT_BASE` replaces both.
 
 ## 2. Configuration
 
