@@ -12,8 +12,9 @@ Port of [FreeRTOS](https://www.freertos.org) to the 32-bit RISC-V SoC of the [in
 | :--- | :--- |
 | `port/rv32` | Port configuration, the `FreeRTOSConfig.h` |
 | `port/libs` | Support of the picolibc and of `libstdc++` for several tasks |
-| `port/pthread` | `pthread` on top of FreeRTOS, for `libstdc++` with threads |
-| `spike` | Programs with several tasks on the Spike simulator |
+| `port/pthread` | `pthread` and `<threads.h>` on top of FreeRTOS |
+| `rust/freertos-threads` | Threads, locks and condition variables for `no_std` Rust |
+| `spike` | Programs with several threads on the Spike simulator |
 | `tests/two-tasks` | Test program with two tasks and a software timer |
 
 **Dependency**
@@ -47,7 +48,7 @@ riscv-tools --root . check-guides --lang markdown
 riscv-tools --root . check-tree --kind tools
 ```
 
-To compile the test program, follow the [build guide](docs/en/build.md). Its simulation on the processor runs in the suite of the [Tests](https://github.com/insper-riscv/Tests) repository.
+To run the programs on Spike, use `make -j8 test`. To compile the test program by hand, follow the [build guide](docs/en/build.md). Its simulation on the processor runs in the suite of the [Tests](https://github.com/insper-riscv/Tests) repository.
 
 ## 3. Where to start
 
@@ -55,7 +56,7 @@ To compile the test program, follow the [build guide](docs/en/build.md). Its sim
 | :--- | :--- |
 | Understand the port configuration | [RV32 port](docs/en/port.md) |
 | Compile the test program | [Build](docs/en/build.md) |
-| Use C++ with several tasks | [Several tasks and the libraries](docs/en/libs.md) |
+| Use threads in C, C++ or Rust | [Threads](docs/en/threads.md) |
 | Run on the simulator | [Programs on Spike](docs/en/spike.md) |
 | See every document | [Documentation index](docs/en/README.md) |
 | Contribute | [CONTRIBUTING.en.md](CONTRIBUTING.en.md) |

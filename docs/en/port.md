@@ -4,7 +4,7 @@
 
 ## 1. Target
 
-The port uses the RISC-V port for GCC that comes with the FreeRTOS kernel, and the code of this repository is written in C.
+The port uses the RISC-V port for GCC that comes with the FreeRTOS kernel, and the port is written in C.
 
 | Item | Value |
 | :--- | :--- |
@@ -13,7 +13,7 @@ The port uses the RISC-V port for GCC that comes with the FreeRTOS kernel, and t
 | Timer | CLINT, the block that counts time and raises the periodic interrupt |
 | Interrupts | Machine interrupts of the processor |
 
-The CLINT addresses and the 10 MHz clock are those of the [`modular` simulation platform](https://github.com/insper-riscv/Insper-RISC-V/blob/main/src/simulation/modular/platform.yaml) of Insper-RISC-V.
+The 10 MHz clock is that of the [`modular` simulation platform](https://github.com/insper-riscv/Insper-RISC-V/blob/main/src/simulation/modular/platform.yaml) of Insper-RISC-V. The base of the CLINT comes from `RV32_CLINT_BASE` of `rv32_platform.h`, which `riscv-tools` generates from `platform.yaml`, and so follows the address width of the platform. Without that header, the base of the `modular` platform applies, `0xE0000000`. `-DconfigPLATFORM_CLINT_BASE` replaces both.
 
 ## 2. Configuration
 
@@ -23,8 +23,8 @@ The values are in `port/rv32/FreeRTOSConfig.h`.
 | :--- | :--- |
 | Processor clock | 10 MHz |
 | Rate of the tick, the periodic interrupt of the scheduler | 1000 Hz |
-| Address of `mtime`, the counter of the CLINT | `0xE000BFF8` |
-| Address of `mtimecmp`, the value that raises the interrupt | `0xE0004000` |
+| Address of `mtime`, the counter of the CLINT | CLINT base plus `0xBFF8` |
+| Address of `mtimecmp`, the value that raises the interrupt | CLINT base plus `0x4000` |
 | Scheduling | Preemptive, with time slicing |
 | Priority levels | 5 |
 | Minimum stack of a task | 256 words |
